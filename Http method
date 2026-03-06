@@ -1,0 +1,419 @@
+
+
+# 1️⃣ Simple Node.js Server (Basic)
+
+सबसे पहले एक file बनाओ:
+
+```
+server.js
+```
+
+फिर यह code लिखो:
+
+```javascript
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+
+    console.log("URL:", req.url);
+    console.log("METHOD:", req.method);
+
+    res.end("Server is running");
+
+});
+
+server.listen(8000, () => {
+    console.log("Server started on port 8000");
+});
+```
+
+### Run
+
+```bash
+node server.js
+```
+
+Browser में open करो:
+
+```
+http://localhost:8000
+```
+
+Output:
+
+```
+Server is running
+```
+
+Console में:
+
+```
+URL: /
+METHOD: GET
+```
+
+---
+
+# 2️⃣ Route Handling (Pure Node.js)
+
+अब हम **different routes handle करेंगे**।
+
+Example:
+
+```
+/
+ /about
+ /signup
+```
+
+### Full Code
+
+```javascript
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+
+    const url = req.url;
+    const method = req.method;
+
+    if(url === "/"){
+
+        res.end("Home Page");
+
+    }
+
+    else if(url === "/about"){
+
+        res.end("About Page");
+
+    }
+
+    else if(url === "/signup"){
+
+        if(method === "GET"){
+            res.end("Signup Form");
+        }
+
+        else if(method === "POST"){
+            res.end("User Created Successfully");
+        }
+
+    }
+
+    else{
+
+        res.end("404 Page Not Found");
+
+    }
+
+});
+
+server.listen(8000, () => {
+    console.log("Server started at port 8000");
+});
+```
+
+---
+
+# 3️⃣ Flow समझो
+
+### Step 1
+
+User browser में जाता है:
+
+```
+http://localhost:8000
+```
+
+Server response:
+
+```
+Home Page
+```
+
+---
+
+### Step 2
+
+User जाता है:
+
+```
+http://localhost:8000/about
+```
+
+Server:
+
+```
+About Page
+```
+
+---
+
+### Step 3
+
+User जाता है:
+
+```
+http://localhost:8000/signup
+```
+
+Browser default:
+
+```
+GET request
+```
+
+Server:
+
+```
+Signup Form
+```
+
+---
+
+# 4️⃣ POST Request कैसे आएगी?
+
+POST request form submit करने पर आती है।
+
+Example HTML:
+
+```html
+<form action="/signup" method="POST">
+
+<input type="text" placeholder="name">
+<input type="password" placeholder="password">
+
+<button type="submit">Signup</button>
+
+</form>
+```
+
+जब user submit करेगा:
+
+```
+POST /signup
+```
+
+Server code run होगा:
+
+```javascript
+else if(method === "POST"){
+ res.end("User Created Successfully");
+}
+```
+
+---
+
+# 5️⃣ Complete Real Example (Signup Form)
+
+### Node.js Server
+
+```javascript
+const http = require("http");
+
+const server = http.createServer((req, res) => {
+
+    if(req.url === "/signup" && req.method === "GET"){
+
+        res.write(`
+            <h1>Signup Page</h1>
+            <form action="/signup" method="POST">
+            <input type="text" name="username" placeholder="Username"/>
+            <input type="password" name="password" placeholder="Password"/>
+            <button type="submit">Signup</button>
+            </form>
+        `);
+
+        res.end();
+
+    }
+
+    else if(req.url === "/signup" && req.method === "POST"){
+
+        res.end("User Created Successfully");
+
+    }
+
+    else{
+
+        res.end("Home Page");
+
+    }
+
+});
+
+server.listen(8000, () => {
+    console.log("Server running at port 8000");
+});
+```
+
+---
+
+# 6️⃣ Problem with Pure Node.js 😵
+
+अगर application बड़ा हो गया तो code ऐसा दिखेगा:
+
+```javascript
+if(url === "/users"){
+
+ if(method === "GET"){}
+
+ if(method === "POST"){}
+
+ if(method === "PATCH"){}
+
+}
+
+if(url === "/products"){
+
+ if(method === "GET"){}
+
+ if(method === "POST"){}
+
+}
+```
+
+अब imagine करो:
+
+* 50 routes
+* 5 HTTP methods
+
+Code messy हो जाएगा।
+
+---
+
+# 7️⃣ इसलिए Express.js बनाया गया
+
+Express यह काम आसान बना देता है।
+
+Instead of:
+
+```javascript
+if(req.url === "/signup" && req.method === "GET")
+```
+
+आप लिखते हो:
+
+```javascript
+app.get("/signup")
+```
+
+---
+
+# 8️⃣ Express Version (Same Code)
+
+```javascript
+const express = require("express");
+
+const app = express();
+
+app.get("/",(req,res)=>{
+ res.send("Home Page")
+})
+
+app.get("/signup",(req,res)=>{
+ res.send("Signup Form")
+})
+
+app.post("/signup",(req,res)=>{
+ res.send("User Created")
+})
+
+app.listen(8000,()=>{
+ console.log("Server running")
+})
+```
+
+यह बहुत clean है।
+
+---
+
+# 9️⃣ Interview Tip (Very Important)
+
+अगर interviewer पूछे:
+
+**How Node.js handles HTTP requests?**
+
+Answer:
+
+> Node.js uses the built-in http module to create a server using http.createServer().
+It provides request and response objects that allow us to handle routes, HTTP methods, headers, and responses.
+
+---
+
+# 🔟 Final Concept
+
+```
+Browser
+   ↓
+HTTP Request
+   ↓
+Node.js Server
+   ↓
+Route + Method Check
+   ↓
+Response
+```
+
+How HTML form connects to backend?
+
+Answer:
+
+HTML form uses the action attribute to specify the route and the method attribute to define the HTTP method.
+When the form is submitted, the browser sends an HTTP request to the server, which is handled by the backend route.
+
+req क्या है?
+
+जब हम server बनाते हैं:
+
+const server = http.createServer((req, res) => {
+
+});
+
+यहाँ:
+
+req → request object
+
+res → response object
+
+req में client की request की सारी information होती है।
+
+Example information:
+
+URL
+
+HTTP method
+
+headers
+
+body data
+
+2️⃣ req.url क्या है?
+
+req.url बताता है कि client ने कौन सा route / path request किया है।
+
+Example:
+
+User browser में खोलता है:
+
+http://localhost:8000/about
+
+तो server को मिलेगा:
+
+req.url
+
+Output:
+
+/about
+
+req.method क्या है?
+
+req.method बताता है कि कौन सा HTTP method use हुआ है।
+
+What is req.url?
+
+req.url is a property of the request object that contains the path or route requested by the client.
+
+What is req.method?
+
+req.method is a property of the request object that indicates the HTTP method used in the request such as GET, POST, PUT, PATCH, or DELETE.
